@@ -96,6 +96,8 @@ La API no incluye `description` ni `priority`, por lo que TaskFlow usa `Sin desc
 
 Marcar una tarea como completada o pendiente modifica únicamente la copia local mantenida por `TasksViewModel` y el repositorio configurado en la aplicación.
 
+> Nota: JSONPlaceholder simula las operaciones de escritura. Las solicitudes `POST`, `PATCH` y `DELETE` pueden responder con éxito, pero los cambios no se conservan permanentemente en el servidor.
+
 ## Estados de carga y evidencia
 
 La pantalla de tareas escucha `TasksViewModel` con `context.watch` y usa `context.read` para iniciar cargas y reintentos. Mientras se consulta la API aparece un indicador de carga; cuando la respuesta contiene tareas, se muestra la lista remota. Una respuesta vacía muestra el estado vacío y una consulta fallida muestra un mensaje con la acción **Reintentar**. La lista ya cargada se conserva si falla una actualización.

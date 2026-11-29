@@ -56,4 +56,23 @@ class _FakeTaskRepository implements TaskRepository {
 
   @override
   void save(Task task) {}
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    throw UnimplementedError();
+  }
 }
