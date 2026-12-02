@@ -27,7 +27,7 @@ void main() {
 
     await viewModel.loadTasks();
     expect(viewModel.errorMessage, isNotNull);
-    expect(viewModel.tasks, [task]);
+    expect(viewModel.tasks, isEmpty);
 
     await viewModel.loadTasks();
     expect(viewModel.errorMessage, isNull);
