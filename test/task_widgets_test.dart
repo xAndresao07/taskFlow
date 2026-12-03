@@ -1,0 +1,54 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:taskflow/core/task_failure.dart';
+import 'package:taskflow/features/tasks/domain/task.dart';
+import 'package:taskflow/features/tasks/presentation/task_form_screen.dart';
+import 'package:taskflow/features/tasks/presentation/task_list_screen.dart';
+import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
+
+import 'fake_task_repository.dart';
+
+void main() {
+  testWidgets('formulario pide un título', (tester) async {
+    final model = TasksViewModel(FakeTaskRepository([]));
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TasksViewModel>.value(
+        value: model,
+        child: const MaterialApp(home: TaskFormScreen()),
+      ),
+    );
+
+    await tester.tap(find.text('Guardar'));
+    await tester.pump();
+
+    expect(find.text('Escribe un título.'), findsOneWidget);
+  });
+
+  testWidgets('lista muestra carga y luego el error del repositorio', (
+    tester,
+  ) async {
+    final response = Completer<List<Task>>();
+    final model = TasksViewModel(
+      FakeTaskRepository([], getTasksResponse: () => response.future),
+    );
+    final loading = model.loadTasks();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TasksViewModel>.value(
+        value: model,
+        child: const MaterialApp(home: TaskListScreen()),
+      ),
+    );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    response.completeError(const TaskFailure('Sin conexión'));
+    await loading;
+    await tester.pump();
+
+    expect(find.text('Sin conexión'), findsOneWidget);
+    expect(find.text('Reintentar'), findsOneWidget);
+  });
+}
