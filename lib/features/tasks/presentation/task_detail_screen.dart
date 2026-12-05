@@ -87,15 +87,14 @@ class TaskDetailScreen extends StatelessWidget {
                   onPressed: viewModel.isSaving
                       ? null
                       : () async {
-                          final controller = TextEditingController(
-                            text: task.title,
-                          );
+                          var nuevoTitulo = task.title;
                           final updated = await showDialog<bool>(
                             context: context,
                             builder: (dialogContext) => AlertDialog(
                               title: const Text('Editar título'),
-                              content: TextField(
-                                controller: controller,
+                              content: TextFormField(
+                                initialValue: task.title,
+                                onChanged: (value) => nuevoTitulo = value,
                                 decoration: const InputDecoration(
                                   labelText: 'Título',
                                 ),
@@ -112,10 +111,10 @@ class TaskDetailScreen extends StatelessWidget {
                                         onPressed: viewModel.isSaving
                                             ? null
                                             : () async {
-                                                final nuevoTitulo = controller
-                                                    .text
-                                                    .trim();
-                                                if (nuevoTitulo.length < 3) {
+                                                final tituloActualizado =
+                                                    nuevoTitulo.trim();
+                                                if (tituloActualizado.length <
+                                                    3) {
                                                   return;
                                                 }
                                                 try {
@@ -124,7 +123,8 @@ class TaskDetailScreen extends StatelessWidget {
                                                       .updateTask(
                                                         Task(
                                                           id: task.id,
-                                                          title: nuevoTitulo,
+                                                          title:
+                                                              tituloActualizado,
                                                           description:
                                                               task.description,
                                                           priority:
@@ -161,7 +161,6 @@ class TaskDetailScreen extends StatelessWidget {
                               ],
                             ),
                           );
-                          controller.dispose();
                           if (!context.mounted || updated != true) return;
                         },
                   child: const Text('Editar título'),

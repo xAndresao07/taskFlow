@@ -4,18 +4,24 @@ import '../../../core/task_failure.dart';
 import '../domain/task.dart';
 import 'task_api_service.dart';
 import 'task_repository.dart';
+import 'task_title_overrides_store.dart';
 
 class RemoteTaskRepository implements TaskRepository {
-  RemoteTaskRepository(this._apiService);
+  RemoteTaskRepository(
+    this._apiService, {
+    TaskTitleOverridesStore? titleOverridesStore,
+  }) : _titleOverridesStore =
+           titleOverridesStore ?? SharedPreferencesTaskTitleOverridesStore();
 
   final TaskApiService _apiService;
+  final TaskTitleOverridesStore _titleOverridesStore;
   List<Task> _tasks = [];
 
   @override
   Future<List<Task>> getTasks() async {
+    late final List<Task> remoteTasks;
     try {
-      _tasks = await _apiService.getTasks();
-      return List.unmodifiable(_tasks);
+      remoteTasks = await _apiService.getTasks();
     } on DioException catch (error) {
       if (error.type == DioExceptionType.connectionTimeout ||
           error.type == DioExceptionType.receiveTimeout) {
@@ -30,6 +36,13 @@ class RemoteTaskRepository implements TaskRepository {
     } on FormatException {
       throw const TaskFailure('La API devolvió datos inesperados.');
     }
+
+    final titleOverrides = await _titleOverridesStore.read();
+    _tasks = [
+      for (final task in remoteTasks)
+        task.copyWith(title: titleOverrides[task.id]),
+    ];
+    return List.unmodifiable(_tasks);
   }
 
   @override
@@ -61,6 +74,7 @@ class RemoteTaskRepository implements TaskRepository {
   @override
   Future<void> updateTask(Task task) async {
     await _apiService.updateTask(task);
+    await _titleOverridesStore.save(task.id, task.title);
     save(task);
   }
 
