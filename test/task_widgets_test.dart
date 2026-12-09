@@ -83,4 +83,47 @@ void main() {
     expect(find.text('Sin conexión'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
   });
+
+  testWidgets('lista busca, filtra y limpia los resultados', (tester) async {
+    const pending = Task(
+      id: 1,
+      title: 'Comprar componentes',
+      description: 'Descripción',
+      priority: 'Alta',
+      isCompleted: false,
+      userId: 2,
+    );
+    const completed = Task(
+      id: 2,
+      title: 'Revisar motor',
+      description: 'Descripción',
+      priority: 'Media',
+      isCompleted: true,
+      userId: 2,
+    );
+    final model = TasksViewModel(FakeTaskRepository([pending, completed]));
+    await model.loadTasks();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TasksViewModel>.value(
+        value: model,
+        child: const MaterialApp(home: TaskListScreen()),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'motor');
+    await tester.pump();
+    expect(find.text('Revisar motor'), findsOneWidget);
+    expect(find.text('Comprar componentes'), findsNothing);
+
+    await tester.tap(find.text('Limpiar filtros'));
+    await tester.pump();
+    expect(find.text('Comprar componentes'), findsOneWidget);
+    expect(find.text('Revisar motor'), findsOneWidget);
+
+    await tester.tap(find.text('Solo pendientes'));
+    await tester.pump();
+    expect(find.text('Comprar componentes'), findsOneWidget);
+    expect(find.text('Revisar motor'), findsNothing);
+  });
 }

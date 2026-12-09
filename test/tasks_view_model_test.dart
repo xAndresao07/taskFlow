@@ -48,4 +48,28 @@ void main() {
     expect(model.isEmpty, isTrue);
     expect(model.errorMessage, isNull);
   });
+
+  test('filtra por texto y estado sin modificar la lista original', () async {
+    const completed = Task(
+      id: 2,
+      title: 'Comprar pantalla',
+      description: 'Descripción',
+      priority: 'Alta',
+      isCompleted: true,
+      userId: 2,
+    );
+    final model = TasksViewModel(FakeTaskRepository([task, completed]));
+
+    await model.loadTasks();
+    model.setQuery('PANTALLA');
+    expect(model.visibleTasks, [completed]);
+
+    model.clearFilters();
+    model.setOnlyPending(true);
+    expect(model.visibleTasks, [task]);
+    expect(model.tasks, [task, completed]);
+
+    model.setQuery('sin coincidencias');
+    expect(model.visibleTasks, isEmpty);
+  });
 }

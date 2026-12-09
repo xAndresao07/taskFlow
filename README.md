@@ -108,3 +108,11 @@ Para reproducir y capturar cada estado:
 2. **Carga:** pulsa el botón de actualizar o desliza hacia abajo en la lista y captura el indicador mientras la solicitud está en curso. Como la solicitud puede terminar rápido, repítelo si hace falta.
 3. **Vacío:** cambia temporalmente `TaskApiService.userId` de `2` a `999` en `lib/features/tasks/data/task_api_service.dart`, reinicia la aplicación y captura el mensaje de lista vacía. Después restaura el valor `2`.
 4. **Error y recuperación:** sin conexión a internet, pulsa actualizar para mostrar el error y captura esa pantalla. Restablece la conexión y pulsa **Reintentar**; la lista remota debe volver a mostrarse sin reiniciar la aplicación. Captura también la lista recuperada.
+
+## Búsqueda y filtrado
+
+La lista conserva todas las tareas cargadas en `TasksViewModel` y calcula `visibleTasks`
+para aplicar simultáneamente búsqueda por título y el filtro de tareas pendientes.
+El campo mantiene su texto durante las reconstrucciones y **Limpiar filtros** restablece
+ambas opciones. Cuando no hay coincidencias, la pantalla muestra un mensaje distinto del
+estado vacío de la API.
