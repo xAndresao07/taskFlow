@@ -1,20 +1,41 @@
-# taskflow
+# TaskFlow
 
-A new Flutter project.
+TaskFlow es una aplicación móvil para consultar y organizar tareas de tecnología y electrónica. Permite listar actividades, consultar su detalle, crear registros, editar títulos, cambiar su estado, eliminar tareas, buscar y filtrar resultados, además de configurar la apariencia.
 
-## Getting Started
+**Problema:** los usuarios necesitan organizar actividades técnicas y académicas y reconocer rápidamente cuáles siguen pendientes.
 
-This project is a starting point for a Flutter application.
+**Usuario objetivo:** estudiantes que planifican y consultan sus actividades académicas.
 
-A few resources to get you started if this is your first Flutter project:
+## Requisitos
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter SDK compatible con el SDK definido en `pubspec.yaml`.
+- Dart SDK incluido con Flutter.
+- Android SDK para ejecutar en Android.
+- Un emulador o teléfono físico con el modo de desarrollador habilitado.
+- Conexión a Internet para consultar JSONPlaceholder.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Instalación
+
+Desde la raíz del proyecto:
+
+```shell
+flutter pub get
+flutter run
+```
+
+## Arquitectura
+
+TaskFlow sigue el flujo:
+
+`View → ViewModel → Repository → TaskApiService → API`
+
+- Las pantallas se encuentran en `lib/features/tasks/presentation/`.
+- `TasksViewModel` conserva el estado de la interfaz y aplica búsqueda y filtrado.
+- `TaskRepository` define la abstracción de acceso a datos.
+- `RemoteTaskRepository` coordina las respuestas de la API y los títulos editados guardados localmente.
+- `TaskApiService` realiza las solicitudes HTTP con Dio.
+- `Task` representa la entidad usada por la aplicación y se transforma desde el JSON recibido.
+- Las preferencias de tema y navegación están en `lib/core/` y `lib/app/`.
 
 ## Alcance de TaskFlow
 
@@ -79,7 +100,7 @@ El modelo actual aún no incluye categoría ni fecha.
 
 La API es una propuesta para una etapa futura. Estas rutas aún no están conectadas a un servidor.
 
-## API de tareas
+## API y limitaciones
 
 TaskFlow consulta la API remota `https://jsonplaceholder.typicode.com/todos?userId=2` mediante `TaskApiService` y conserva el repositorio remoto en `main.dart`.
 
@@ -94,7 +115,18 @@ Los campos recibidos se asignan así:
 
 La API no incluye `description` ni `priority`, por lo que TaskFlow usa `Sin descripción (API)` y `Sin prioridad (API)` como valores por defecto.
 
-Marcar una tarea como completada o pendiente modifica únicamente la copia local mantenida por `TasksViewModel` y el repositorio configurado en la aplicación.
+Los endpoints utilizados son:
+
+| Método y ruta | Propósito |
+|---|---|
+| `GET /todos?userId=2` | Consultar las tareas del usuario 2 |
+| `POST /todos` | Intentar crear una tarea |
+| `PATCH /todos/:id` | Intentar actualizar el título y el estado |
+| `DELETE /todos/:id` | Intentar eliminar una tarea |
+
+Los cambios locales de título se conservan en `SharedPreferences` mediante `TaskTitleOverridesStore`, por lo que vuelven a aparecer al reiniciar la aplicación.
+
+Marcar una tarea como completada o pendiente modifica la copia en memoria y no debe interpretarse como persistencia en JSONPlaceholder.
 
 > Nota: JSONPlaceholder simula las operaciones de escritura. Las solicitudes `POST`, `PATCH` y `DELETE` pueden responder con éxito, pero los cambios no se conservan permanentemente en el servidor.
 
@@ -116,3 +148,24 @@ para aplicar simultáneamente búsqueda por título y el filtro de tareas pendie
 El campo mantiene su texto durante las reconstrucciones y **Limpiar filtros** restablece
 ambas opciones. Cuando no hay coincidencias, la pantalla muestra un mensaje distinto del
 estado vacío de la API.
+
+## Pruebas
+
+Desde la raíz del proyecto, ejecuta:
+
+```shell
+dart format lib test
+flutter analyze
+flutter test
+```
+
+La suite cubre el modelo de datos, el ViewModel, los widgets principales y la conservación local de títulos al recargar desde el repositorio remoto.
+
+## Capturas
+
+Incluye capturas de:
+
+- Lista de tareas con datos cargados.
+- Detalle de una tarea.
+- Formulario de creación.
+- Estado de carga o error con recuperación mediante **Reintentar**.
