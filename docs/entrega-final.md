@@ -3,10 +3,10 @@
 ## 1. Proyecto
 
 - **Repositorio:** https://github.com/xAndresao07/taskFlow
-- **APK release:** `build/app/outputs/flutter-apk/app-release.apk` (51.6 MB). Es un archivo generado localmente; adjúntalo o súbelo al medio de entrega indicado por el curso.
+- **APK release:** [Descargar APK para Android](https://github.com/xAndresao07/taskFlow/releases/download/v1.0.0/app-release.apk) (51.6 MB).
 - **Problema que resuelve:** TaskFlow ayuda a estudiantes a organizar actividades técnicas y académicas y reconocer cuáles siguen pendientes. Permite consultar tareas, ver su detalle y realizar operaciones CRUD desde una sola aplicación.
 - **Usuario objetivo:** estudiantes que planifican y consultan actividades académicas.
-- **Historial:** al preparar esta presentación, la rama remota `main` muestra 15 commits, hasta `9ac4b06`.
+- **Historial:** la rama remota `main` muestra 16 commits, hasta `fbd59f6`.
 
 ## 2. Resultado de la aplicación
 
